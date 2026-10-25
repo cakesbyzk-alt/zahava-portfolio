@@ -95,10 +95,10 @@ function HeroFrame({ variant, active }: { variant: Variant; active: boolean }) {
 
   return (
     <div
-      className="flex w-full max-w-[1400px] items-center justify-center overflow-hidden"
+      className="flex w-full max-w-[1400px] items-center justify-center"
       style={{ maxHeight: `calc(100svh - ${reserve})` }}>
       <div
-        className="relative w-full shrink-0 overflow-hidden"
+        className="relative w-full shrink-0"
         style={{ aspectRatio: `${width} / ${height * visible}` }}>
         {active ? (
           <SequencePlayer
