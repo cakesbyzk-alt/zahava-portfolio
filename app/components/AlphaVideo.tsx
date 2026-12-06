@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 /**
- * Plays a looping animation with a transparent background.
- * Safari gets HEVC-with-alpha (.mp4), every other browser gets VP9 (.webm).
+ * Looping hero/about animation.
+ * Prefers VP9 WebM with alpha; falls back to H.264 (lilac background baked in)
+ * so Safari and other browsers still get reliable autoplay motion.
  */
 export default function AlphaVideo({
   base,
@@ -18,23 +19,37 @@ export default function AlphaVideo({
   className?: string;
   style?: CSSProperties;
 }) {
-  const [ready, setReady] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
 
-  if (!ready) {
-    return <div className={className} style={style} />;
-  }
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (prefersReduced) {
+      video.pause();
+      return;
+    }
 
-  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-  const prefersReduced = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
+    const tryPlay = () => {
+      void video.play().catch(() => {});
+    };
+
+    tryPlay();
+    video.addEventListener("loadeddata", tryPlay);
+    video.addEventListener("canplay", tryPlay);
+    return () => {
+      video.removeEventListener("loadeddata", tryPlay);
+      video.removeEventListener("canplay", tryPlay);
+    };
+  }, [base]);
 
   return (
     <video
-      src={isSafari ? `${base}.mp4` : `${base}.webm`}
-      autoPlay={!prefersReduced}
+      ref={videoRef}
+      autoPlay
       loop
       muted
       playsInline
@@ -42,7 +57,9 @@ export default function AlphaVideo({
       aria-label={label}
       aria-hidden={label ? undefined : true}
       className={className}
-      style={style}
-    />
+      style={style}>
+      <source src={`${base}.webm`} type="video/webm" />
+      <source src={`${base}.mp4`} type="video/mp4" />
+    </video>
   );
 }
