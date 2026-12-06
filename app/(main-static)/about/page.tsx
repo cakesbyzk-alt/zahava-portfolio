@@ -1,4 +1,4 @@
-import AlphaVideo from "../../components/AlphaVideo";
+import PngSequence from "../../components/PngSequence";
 
 export default function page() {
   return (
@@ -6,11 +6,17 @@ export default function page() {
       <div className="flex w-full flex-col items-center gap-8 md:flex-row md:gap-12 lg:gap-18">
         <div className="flex w-full justify-center md:w-1/2">
           <div className="w-full max-w-[300px] md:max-w-[400px] lg:max-w-[min(36vw,560px)]">
-            <AlphaVideo
-              base="/home-hero/about"
+            <PngSequence
+              dir="/home-hero/about"
+              count={120}
+              width={1080}
+              height={1080}
+              cropTop={0.223}
+              cropBottom={0.159}
+              cropLeft={0.216}
+              cropRight={0.239}
               label="self-portrait of zahava, looking out of the window"
               className="h-auto w-full md:max-h-[calc(100dvh-12rem)]"
-              style={{ aspectRatio: "588 / 666" }}
             />
           </div>
         </div>

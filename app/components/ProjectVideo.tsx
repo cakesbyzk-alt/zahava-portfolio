@@ -51,27 +51,6 @@ export default function ProjectVideo({
     };
   }, []);
 
-  // Start loading/playing only when the video nears the viewport, and pause
-  // it off-screen. Resumes only if it was playing when it scrolled away.
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    let shouldPlay = true;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          if (shouldPlay) void video.play().catch(() => {});
-        } else {
-          shouldPlay = !video.paused;
-          video.pause();
-        }
-      },
-      { rootMargin: "400px 0px" },
-    );
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
-
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -210,11 +189,12 @@ export default function ProjectVideo({
       <video
         ref={videoRef}
         src={src}
+        autoPlay
         loop={loop}
         muted={usesExternalAudio ? true : !soundOn}
         controls={nativeControls}
         playsInline
-        preload="metadata"
+        preload="auto"
         aria-label={altText}
         className={
           framed
