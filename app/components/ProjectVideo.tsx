@@ -12,6 +12,7 @@ export default function ProjectVideo({
   zoomOutPx = 0,
   sound = false,
   audioSrc,
+  nativeControls = false,
   loop = true,
   hero = false,
   sectionFrame = false,
@@ -25,6 +26,7 @@ export default function ProjectVideo({
   zoomOutPx?: number;
   sound?: boolean;
   audioSrc?: string;
+  nativeControls?: boolean;
   loop?: boolean;
   hero?: boolean;
   sectionFrame?: boolean;
@@ -32,7 +34,39 @@ export default function ProjectVideo({
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [soundOn, setSoundOn] = useState(false);
+  const [playing, setPlaying] = useState(true);
   const usesExternalAudio = Boolean(audioSrc);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+    setPlaying(!video.paused);
+    video.addEventListener("play", onPlay);
+    video.addEventListener("pause", onPause);
+    return () => {
+      video.removeEventListener("play", onPlay);
+      video.removeEventListener("pause", onPause);
+    };
+  }, []);
+
+  const togglePlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  };
+
+  const restart = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = 0;
+    void video.play().catch(() => {});
+  };
 
   const toggleSound = () => {
     const next = !soundOn;
@@ -75,7 +109,7 @@ export default function ProjectVideo({
 
     const playWithVideo = () => {
       syncToVideo();
-      if (soundOn && !video.paused) {
+      if (!audio.muted && !video.paused) {
         void audio.play().catch(() => {});
       }
     };
@@ -85,9 +119,24 @@ export default function ProjectVideo({
     };
 
     const keepInSync = () => {
-      if (!soundOn) return;
+      if (audio.muted) return;
       if (Math.abs(audio.currentTime - video.currentTime) > 0.35) {
         audio.currentTime = video.currentTime;
+      }
+    };
+
+    // With native controls, the video's mute/volume UI drives the external
+    // audio track (the video itself is silent).
+    const mirrorVolume = () => {
+      audio.volume = video.volume;
+      audio.muted = video.muted;
+      if (!audio.muted) {
+        syncToVideo();
+        if (!video.paused) {
+          void audio.play().catch(() => {});
+        }
+      } else {
+        audio.pause();
       }
     };
 
@@ -97,8 +146,11 @@ export default function ProjectVideo({
     video.addEventListener("seeking", syncToVideo);
     video.addEventListener("seeked", playWithVideo);
     video.addEventListener("timeupdate", keepInSync);
+    if (nativeControls) {
+      video.addEventListener("volumechange", mirrorVolume);
+    }
 
-    if (soundOn && !video.paused) {
+    if (!audio.muted && !video.paused) {
       playWithVideo();
     } else {
       audio.pause();
@@ -111,8 +163,11 @@ export default function ProjectVideo({
       video.removeEventListener("seeking", syncToVideo);
       video.removeEventListener("seeked", playWithVideo);
       video.removeEventListener("timeupdate", keepInSync);
+      if (nativeControls) {
+        video.removeEventListener("volumechange", mirrorVolume);
+      }
     };
-  }, [audioSrc, soundOn]);
+  }, [audioSrc, nativeControls]);
 
   const framed = hero || sectionFrame;
   const objectPosition =
@@ -137,6 +192,7 @@ export default function ProjectVideo({
         autoPlay
         loop={loop}
         muted={usesExternalAudio ? true : !soundOn}
+        controls={nativeControls}
         playsInline
         preload="auto"
         aria-label={altText}
@@ -195,18 +251,64 @@ export default function ProjectVideo({
           hidden
         />
       ) : null}
-      {sound ? (
-        <button
-          type="button"
-          onClick={toggleSound}
-          aria-pressed={soundOn}
-          aria-label={soundOn ? "Mute sound" : "Unmute sound"}
-          className="absolute bottom-3 left-3 z-10 flex items-center gap-2 bg-black/75 px-3 py-1.5 text-sm tracking-tight text-white md:bottom-4 md:left-4 md:text-base">
-          <SpeakerIcon on={soundOn} />
-          {soundOn ? "Sound on" : "Sound off"}
-        </button>
+      {!nativeControls && sound ? (
+        <div className="absolute bottom-3 left-3 z-10 flex items-stretch gap-1.5 md:bottom-4 md:left-4">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-pressed={!playing}
+            aria-label={playing ? "Pause" : "Play"}
+            className="flex items-center bg-black/75 px-2.5 py-1.5 text-white hover:bg-black/90">
+            <PlayPauseIcon playing={playing} />
+          </button>
+          <button
+            type="button"
+            onClick={restart}
+            aria-label="Restart"
+            className="flex items-center bg-black/75 px-2.5 py-1.5 text-white hover:bg-black/90">
+            <RestartIcon />
+          </button>
+          {sound ? (
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundOn}
+              aria-label={soundOn ? "Mute sound" : "Unmute sound"}
+              className="flex items-center gap-2 bg-black/75 px-3 py-1.5 text-sm tracking-tight text-white hover:bg-black/90 md:text-base">
+              <SpeakerIcon on={soundOn} />
+              {soundOn ? "Sound on" : "Sound off"}
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </div>
+  );
+}
+
+function PlayPauseIcon({ playing }: { playing: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+      {playing ? (
+        <path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+      ) : (
+        <path fill="currentColor" d="M8 5l11 7-11 7V5z" />
+      )}
+    </svg>
+  );
+}
+
+function RestartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        d="M5.5 12a6.5 6.5 0 1 1 1.9 4.6"
+      />
+      <path fill="currentColor" d="M5 10.5 8.6 12l-3.8 2.4z" />
+    </svg>
   );
 }
 

@@ -50,6 +50,8 @@ export type Asset = {
   sound?: boolean;
   /** Optional soundtrack played in sync with a muted video */
   audioSrc?: string;
+  /** Use the browser's native video controls instead of the custom buttons */
+  nativeControls?: boolean;
   /** Loop the video. Defaults to true */
   loop?: boolean;
   /** CSS object-position for the shared hero crop, e.g. "center 30%" */
@@ -751,6 +753,7 @@ A 3-still retelling of The Three Little Pigs created in Cinema 4D, reimagining t
         src: "/animations/lo-besheirut.mp4",
         clipSides: true,
         sound: true,
+        nativeControls: true,
         above: [
           "/animations/lo-besheirut-sketches.jpg",
           "/animations/lo-besheirut-storyboard.jpg",
@@ -766,6 +769,7 @@ A 3-still retelling of The Three Little Pigs created in Cinema 4D, reimagining t
         src: "/animations/4.mp4",
         sound: true,
         audioSrc: "/animations/hippopotamus-song.mp3",
+        nativeControls: true,
         description: {
           title: "The Hippo Song",
           paragraph: `

@@ -329,6 +329,7 @@ export default function ProjectAsset({
             zoomOutPx={asset.zoomOutPx}
             sound={asset.sound}
             audioSrc={asset.audioSrc}
+            nativeControls={asset.nativeControls}
             loop={asset.loop}
             hero={index === 0}
             sectionFrame={index !== 0}
