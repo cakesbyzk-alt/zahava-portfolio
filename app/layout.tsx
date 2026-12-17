@@ -7,11 +7,34 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
 });
 
+const siteUrl = "https://zahava-portfolio-kappa.vercel.app";
+
 export const metadata: Metadata = {
-  title: "Zahava Kallus",
+  metadataBase: new URL(siteUrl),
+  title: "Zahava Kallus | Graphic Design",
+  description: "Portfolio of graphic design, print, and digital projects.",
   icons: "/zahava.svg",
-  description:
-    "I’m Zahava, a fourth-year visual communication student at Bezalel Academy of Arts and Design. My work draws from history, nature, and architecture, and I enjoy building ideas through research, observation, and hands-on exploration. I discovered visual communication at seventeen in a high school graphic design course, and that early curiosity still shapes the kind of work I’m drawn to today.",
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    title: "Zahava Kallus | Graphic Design",
+    description: "Portfolio of graphic design, print, and digital projects.",
+    siteName: "Zahava Kallus",
+    images: [
+      {
+        url: `${siteUrl}/og-image.jpg`,
+        width: 1200,
+        height: 630,
+        alt: "Zahava Kallus portfolio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Zahava Kallus | Graphic Design",
+    description: "Portfolio of graphic design, print, and digital projects.",
+    images: [`${siteUrl}/og-image.jpg`],
+  },
 };
 
 export default function RootLayout({

@@ -23,8 +23,8 @@ export default function page() {
         <div className="flex w-full flex-col items-center space-y-5 text-center md:w-1/2 md:items-start md:space-y-8 md:text-left">
           <h1 className="font-bold">About Me</h1>
           <p className="max-w-[min(40ch,78vw)] md:max-w-none lg:max-w-[min(40ch,28vw)]">
-            I’m a fourth-year visual communication student at Bezalel
-            Academy of Arts and Design. My work draws from history,
+            I’m a Visual Communication graduate from Bezalel Academy of
+            Arts and Design. My work draws from history,
             nature, and architecture, and I enjoy building ideas through
             research, observation, and hands-on exploration. I
             discovered visual communication at seventeen in a high
